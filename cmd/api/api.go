@@ -39,6 +39,10 @@ func (s *APIServer) Run() {
 	//* Routing
 	mux := http.NewServeMux()
 
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte("Go ecom App deploy on EC2"))
+	})
+
 	mux.HandleFunc("/users/{id}/orders/", orderHandler.HandlerCheckout)
 
 	mux.HandleFunc("/users/{id}/items/", cartHandler.HandlerItemsCart)
