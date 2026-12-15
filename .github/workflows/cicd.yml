@@ -1,0 +1,31 @@
+name: Deploy Order Go App
+
+on:
+  push:
+    branches:
+      - huguescodeur
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source
+        uses: actions/checkoutv4
+      - name: Create .env file
+        run: echo "PORT=${{secrets.PORT}}" >> .env
+      - name: Login to docker hub
+        run: docker login -u ${{secrets.DOCKER_USERNAME}} -p ${{secrets.DOCKER_PASSWORD}}
+      - name: Build docker image
+        run: docker build -t huguescodeur/go-ecom .
+      - name: Push image to docker hub
+        run: docker push huguescodeur/go-ecom:lastest
+  deploy:
+    needs: build
+    runs-on: self-hosted
+    steps:
+      - name: Pull docker image
+        run: docker pull huguescodeur/go-ecom:lastest
+      - name: Delete old container
+        run: docker rm -f go-ecom-container
+      - name: Run docker container
+        run: docker run -d -p 7070:7070 --name go-ecom-container huguescodeur/go-ecom
